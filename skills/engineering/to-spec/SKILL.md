@@ -59,14 +59,14 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 Two Mermaid flowcharts, embedded inline so the spec is viewable without a follow-up request. Label nodes with the canonical terms from the domain glossary.
 
 - **预期流程图 (Expected flow)**: drawn now from the agreed design. Cover the main journey plus the branches / decision points resolved in the conversation.
-- **实际流程图 (Actual flow)**: a clearly-marked placeholder, filled in by `/implement` once the whole spec is built (see that skill).
+- **实际流程图 (Actual flow)**: the closeout placeholder (see 收尾回填 below the template).
 
 ## API 变化小结
 
 A **hand-off note**: the user copies it verbatim to a client developer (iOS / web) who has never read the spec. It says **which endpoints changed, what changed, and the business rules the client must follow**; field-level detail (request / response fields, examples, error codes) lives in Swagger, so point there instead of repeating it. Both halves use the same shape:
 
 - **计划变更 (Planned)**: written now, from the agreed design. Swagger does not exist yet, so the field detail goes in the 数据结构草案 instead; 计划变更 links to it in its top line.
-- **实际变更 (Actual)**: a clearly-marked placeholder, filled in by `/implement` (or the orchestrator's closeout PR) once the whole spec is built, with every path, field, value and copy string read from the code.
+- **实际变更 (Actual)**: the closeout placeholder (see 收尾回填 below the template). At closeout, every path, field, value and copy string is read from the code.
 
 Shape of each half:
 
@@ -111,3 +111,21 @@ A description of the things that are out of scope for this spec.
 Any further notes about the feature.
 
 </spec-template>
+
+## 收尾回填 (Closeout)
+
+Write this placeholder under both 实际流程图 and 实际变更, so whoever builds the spec finds these rules:
+
+> 待回填：整份 spec 实现完后，按 `to-spec` skill 的「收尾回填」一节填写。
+
+Closeout happens once per spec, after the review fixes are in:
+
+- **Spec without tickets**: whoever implements it fills both sections on the same branch.
+- **Spec with tickets**: the orchestrator fills them after every ticket's `Stage:` is `landed` or `void`, in one closeout PR, or on the integration branch if the tickets share one. Tickets land in parallel, so no single ticket can tell it is the last.
+
+Closeout is done when all of these are committed:
+
+1. 实际流程图 is redrawn from the real code, with every divergence from 预期流程图 called out.
+2. 实际变更 follows the shape above, including its closing 「与计划的差异」 list.
+3. The published 数据结构草案, if there is one, is marked expired as the issue tracker doc says.
+4. `GLOSSARY.md` and the relevant ADR are reconciled wherever a divergence changed a documented decision.
