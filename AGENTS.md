@@ -22,7 +22,7 @@ Every `SKILL.md` is either user-invoked (`disable-model-invocation: true` plus `
 
 To (re)link every skill outside `deprecated/` and `misc/` into the local harness skill directories (`~/.claude/skills`, `~/.agents/skills`), run `scripts/link-skills.sh`. Each entry is a symlink into this repo, so a `git pull` keeps installed skills current; re-run the script after adding, removing, or renaming a skill.
 
-In this fork, use `scripts/link-skills-local.sh` instead: it wraps the upstream script, also links the same skills into `~/.gemini/config/skills` for the Antigravity CLI (agy), and prunes stale links left behind in all three directories.
+In this fork, do not run `scripts/link-skills.sh`: `~/.claude/skills` is managed by the dotfiles repo, and that script would repoint its links at this clone. Run `scripts/sync-to-dotfiles.sh` for Claude Code, then `scripts/link-skills-local.sh`, which links the same set of skills into `~/.agents/skills` and `~/.gemini/config/skills` (the Antigravity CLI, agy) and prunes stale links there.
 
 No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
 

@@ -1,56 +1,53 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Fork-local wrapper around scripts/link-skills.sh. That script is upstream
-# owned and says modifications to it will not be approved, so this fork keeps
-# its extras in a separate file instead of editing it.
+# Fork-local: link this fork's skills into the skill dirs of the agents that
+# load them straight from this clone:
+#   - ~/.agents/skills: Codex and other Agent Skills-compatible harnesses
+#   - ~/.gemini/config/skills: the Antigravity CLI (agy)
 #
-# Claude Code no longer loads skills through these links: since 2026-10-22
-# ~/.claude/skills is rendered from the dotfiles repo, so use
-# scripts/sync-to-dotfiles.sh for Claude Code. This script still serves
-# ~/.agents/skills and the Antigravity CLI (agy).
+# It never touches ~/.claude/skills. Claude Code loads the copies in the
+# dotfiles repo (see scripts/sync-to-dotfiles.sh), and the upstream
+# scripts/link-skills.sh would repoint those links at this clone, so do not run
+# that one in this fork.
 #
-# On top of the upstream behaviour this script:
-#   - mirrors the same links into ~/.gemini/config/skills, the global skills
-#     dir used by the Antigravity CLI (agy)
-#   - prunes stale links in all three dirs: skills that moved into misc/ or
-#     deprecated/, and links into this repo whose target no longer exists
-#     (a renamed or removed skill)
-# The link set is read back out of ~/.agents/skills rather than recomputed, so
-# the upstream filter rules stay the single source of truth.
+# Which skills are linked is the same manifest sync-to-dotfiles.sh uses, so
+# every agent gets the same set. Run sync-to-dotfiles.sh first: it drops
+# removed skills from the manifest and adds new ones with --add.
+#
+# Links into this repo that are no longer wanted (skill removed, renamed, or
+# not in the manifest) are pruned. Anything else in those dirs is left alone.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-AGENTS_DIR="$HOME/.agents/skills"
-AGY_DIR="$HOME/.gemini/config/skills"
+DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
+MANIFEST="$DOTFILES/common/claude/mattpocock-skills.txt"
 
-bash "$REPO/scripts/link-skills.sh"
+[ -s "$MANIFEST" ] || { echo "manifest missing or empty: $MANIFEST" >&2; exit 1; }
 
-for dir in "$HOME/.claude/skills" "$AGENTS_DIR" "$AGY_DIR"; do
-  [ -d "$dir" ] || continue
+for dir in "$HOME/.agents/skills" "$HOME/.gemini/config/skills"; do
+  mkdir -p "$dir"
+
   for entry in "$dir"/*; do
     [ -L "$entry" ] || continue
-    target="$(readlink "$entry")"
-    case "$target" in
-      "$REPO"/skills/misc/*|"$REPO"/skills/deprecated/*) ;;
-      "$REPO"/skills/*)
-        if [ -e "$entry" ]; then continue; fi
-        ;;
-      *) continue ;;
-    esac
-    rm "$entry"
-    echo "removed stale $entry -> $target"
+    case "$(readlink "$entry")" in "$REPO"/skills/*) ;; *) continue ;; esac
+    if [ ! -e "$entry" ] || ! grep -qxF "$(basename "$entry")" "$MANIFEST"; then
+      rm "$entry"
+      echo "removed stale $entry"
+    fi
   done
-done
 
-mkdir -p "$AGY_DIR"
-for entry in "$AGENTS_DIR"/*; do
-  [ -L "$entry" ] || continue
-  target="$(readlink "$entry")"
-  case "$target" in
-    "$REPO"/skills/*) ;;
-    *) continue ;;
-  esac
-  name="$(basename "$entry")"
-  ln -sfn "$target" "$AGY_DIR/$name"
-  echo "linked $name -> $target ($AGY_DIR)"
+  count=0
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    src="$(find "$REPO/skills" -path "*/$name/SKILL.md" -not -path '*/deprecated/*' -not -path '*/misc/*')"
+    [ -n "$src" ] || { echo "skipped $name: not in the fork, run scripts/sync-to-dotfiles.sh" >&2; continue; }
+    target="$dir/$name"
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+      echo "skipped $target: a real file or directory is in the way" >&2
+      continue
+    fi
+    ln -sfn "$(dirname "$src")" "$target"
+    count=$((count + 1))
+  done < "$MANIFEST"
+  echo "linked $count skills into $dir"
 done
