@@ -116,7 +116,7 @@ Any further notes about the feature.
 
 Write this placeholder under both 实际流程图 and 实际变更, so whoever builds the spec finds these rules:
 
-> 待回填：整份 spec 实现完后，按 `to-spec` skill 的「收尾回填」一节填写。
+> 待回填：整份 spec 实现完后，读 `~/.claude/skills/to-spec/SKILL.md` 的「收尾回填」一节，照着填写。
 
 Closeout happens once per spec, after the review fixes are in:
 
