@@ -24,6 +24,10 @@ To (re)link every skill outside `deprecated/` and `misc/` into the local harness
 
 In this fork, do not run `scripts/link-skills.sh`: `~/.claude/skills` is managed by the dotfiles repo, and that script would repoint its links at this clone. Run `scripts/sync-to-dotfiles.sh` for Claude Code, then `scripts/link-skills-local.sh`, which links the same set of skills into `~/.agents/skills` and `~/.gemini/config/skills` (the Antigravity CLI, agy) and prunes stale links there.
 
+Fork edits to a skill stay out of its docs page and out of `ask-matt`: those two describe upstream behaviour, and leaving them untouched keeps upstream merges free of conflicts. The re-sync rules above apply only to changes meant for upstream.
+
+`implement` and `implement-spec` are kept identical to upstream because the dotfiles repo turns them off in Claude Code. Before turning either on, make its `code-review` step give way to the pre-push review a repo names in its steering files (such as `/dual-review light`). Filling in 实际流程图 and 实际变更 needs no edit there: `to-spec` owns that rule.
+
 No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
 
 Every skill that dispatches a subagent says to start it with a fresh context window. Some harnesses (Codex, for one) fork the parent conversation by default, and a fork inherits the parent's context, which is what the subagent was meant to escape.
