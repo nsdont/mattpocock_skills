@@ -26,7 +26,7 @@ In this fork, do not run `scripts/link-skills.sh`: `~/.claude/skills` is managed
 
 Fork edits to a skill stay out of its docs page and out of `ask-matt`: those two describe upstream behaviour, and leaving them untouched keeps upstream merges free of conflicts. The re-sync rules above apply only to changes meant for upstream.
 
-`implement` and `implement-spec` are kept identical to upstream because the dotfiles repo turns them off in Claude Code. Before turning either on, make its `code-review` step give way to the pre-push review a repo names in its steering files (such as `/dual-review light`). Filling in 实际流程图 and 实际变更 needs no edit there: `to-spec` owns that rule.
+`implement` carries one fork edit: its `code-review` step gives way to the pre-push review a repo names in its steering files (such as `/dual-review light`). Keep it on every upstream merge even while the dotfiles repo turns the skill off in Claude Code: implementer agents are told to follow `implement` and open its `SKILL.md` directly, so slash-command counts miss that use. `implement-spec` is identical to upstream; before turning it on, give its `code-review` step the same edit. Filling in 实际流程图 and 实际变更 needs no edit in either: `to-spec` owns that rule.
 
 No em-dashes anywhere in this repo's prose (`SKILL.md` files, docs, `README.md`, `CHANGELOG.md`, ADRs, changesets, code comments). Where a sentence reaches for one, rewrite it instead with a comma, colon, period, parentheses, or a conjunction, whichever the sentence actually wants; never do a blind character substitution.
 
