@@ -37,11 +37,11 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
-7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
+7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch, unless the repo names its own pre-push review in its steering files (AGENTS.md, CLAUDE.md, rules), such as `/dual-review light`: run that one instead, not both. Fix all issues raised by the review in a single fresh **implementer subagent**.
 
 8. Prove the whole spec end to end on the integration branch, after the review fixes, with a fresh subagent. Run it locally first. For what local can't cover, use the test environment the repo names, before the PR is marked ready, after confirming that environment is running this branch: a pass against other code proves nothing. If the spec changes something people see, the subagent opens every final screenshot, retakes the ones the merges or review fixes changed, and collects them all, captioned, into one HTML page for the user to check, put where the user's or repo's instructions say review pages go. Send failures to a fresh **implementer subagent**, then run the failed steps again.
 
-9. If a draft PR exists, rewrite its body (keeping the closing references and stating the end-to-end result: what ran, what came back, the screenshot page, and the reason for anything skipped), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch with that same end-to-end result.
+9. If a draft PR exists, rewrite its body (keeping the closing references and stating the end-to-end result: what ran, what came back, the screenshot page, and the reason for anything skipped), comment the review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch with that same end-to-end result.
 
 10. Clean up all **implementer subagent** worktrees.
 
